@@ -286,11 +286,6 @@ def cuda_kern_cast_shadow(s, z, ys, xs, thr, slope, azim, incl):
             s[i, j] = 1
 
 
-# Compile only if a CUDA GPU is present, so OrthoSAM can be imported without one
-if cuda.is_available():
-    cuda_kern_cast_shadow = cuda.jit("float32[:, :], float32[:, :], int64, int64, int64, float64, float64, float64")(cuda_kern_cast_shadow)
-
-
 def cast_shadow(z, azimuth, inclination):
     if not cuda.is_available():
         raise RuntimeError('Generating synthetic shadows requires an NVIDIA GPU with CUDA.')
@@ -305,7 +300,9 @@ def cast_shadow(z, azimuth, inclination):
     nblocksy = ys // nthreads[0] + 1
     nblocksx = xs // nthreads[0] + 1
     nblocks = (nblocksy, nblocksx)
-    cuda_kern_cast_shadow[nblocks, nthreads](d_s, d_z, ys, xs, thr, slope, np.float64(azimuth), incli)
+    # Compile here, not at import, so CUDA problems only affect shadow generation
+    kernel = cuda.jit("float32[:, :], float32[:, :], int64, int64, int64, float64, float64, float64")(cuda_kern_cast_shadow)
+    kernel[nblocks, nthreads](d_s, d_z, ys, xs, thr, slope, np.float64(azimuth), incli)
     s = d_s.copy_to_host()
     return s
 
