@@ -72,7 +72,7 @@ nest-asyncio==1.6.0
 networkx==3.3
 numba<0.62
 numexpr==2.10.1
-numpy<2.4
+numpy==2.2
 nvidia-cublas-cu12
 nvidia-cuda-cupti-cu12
 nvidia-cuda-nvrtc-cu12

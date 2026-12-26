@@ -65,7 +65,7 @@ nest-asyncio
 networkx
 numba<0.62
 numexpr
-numpy<2.4
+numpy==2.2
 opencv-python
 packaging
 pandas
