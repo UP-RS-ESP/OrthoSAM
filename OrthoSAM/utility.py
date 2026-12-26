@@ -7,6 +7,7 @@ from skimage.measure import label, regionprops,regionprops_table
 import os
 import json
 from segment_anything import sam_model_registry
+from OrthoSAM.checkpoints import ensure_checkpoint
 from torchvision.ops.boxes import batched_nms
 import psutil
 from tqdm import tqdm
@@ -391,12 +392,7 @@ def set_sam(MODEL_TYPE,CheckpointDIR):
         DEVICE = torch.device('cpu')
         print('Currently running on CPU\nModel '+MODEL_TYPE)
 
-    if MODEL_TYPE.lower() == 'vit_h':
-        CHECKPOINT_PATH = os.path.join(CheckpointDIR,'sam_vit_h_4b8939.pth')
-    elif MODEL_TYPE.lower() == 'vit_l':
-        CHECKPOINT_PATH = os.path.join(CheckpointDIR,'sam_vit_l_0b3195.pth')
-    else:
-        CHECKPOINT_PATH = os.path.join(CheckpointDIR,'sam_vit_b_01ec64.pth')
+    CHECKPOINT_PATH = ensure_checkpoint(MODEL_TYPE, CheckpointDIR)
     sam = sam_model_registry[MODEL_TYPE](checkpoint=CHECKPOINT_PATH)
     sam.to(device=DEVICE)
     return sam

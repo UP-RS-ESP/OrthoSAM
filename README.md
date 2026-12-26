@@ -137,9 +137,9 @@ Please follow these steps to setup Discord notification.
 
 ![dwh3](fig/dwh3.png)
 
-4. Create **DWH.txt** in the OrthoSAM/OrthoSAM directory to store your Webhook URL.
+4. Store your Webhook URL in the installed package. Run this from outside the repository folder, in the environment where OrthoSAM is installed:
 ```bash
-echo "your_webhook_url_here" > OrthoSAM/DWH.txt
+python -c "import OrthoSAM, pathlib; (pathlib.Path(OrthoSAM.__file__).parent / 'DWH.txt').write_text('your_webhook_url_here')"
 ```
 
 

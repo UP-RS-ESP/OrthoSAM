@@ -65,7 +65,7 @@ Use `git clone https://github.com/UP-RS-ESP/OrthoSAM.git` to download the reposi
 
 If all dependencies have already been installed (e.g. via conda or a virtual environment), you can install OrthoSAM directly from the repository root:
     ```
-    pip install -e . && orthosam-setup
+    pip install . && orthosam-setup
     ```
 
 `orthosam-setup` performs the following setup tasks after installing OrthoSAM:
@@ -83,7 +83,9 @@ If all dependencies have already been installed (e.g. via conda or a virtual env
    - `sam_vit_l_0b3195.pth`  
    - `sam_vit_b_01ec64.pth`
 
-Note: This command must be run from the **repository root directory**.  
+A missing checkpoint is downloaded automatically the first time it is used.
+
+Note: OrthoSAM is installed as a regular package, so run `pip install .` again after changing or updating the code.  
 
 <a name="installation-verification"></a>
 ### Installation Verification
@@ -115,7 +117,7 @@ Please follow these steps to setup Discord notification.
 
 ![dwh3](fig/dwh3.png)
 
-4. Create **DWH.txt** in the OrthoSAM/OrthoSAM directory to store your Webhook URL.
+4. Store your Webhook URL in the installed package. Run this from outside the repository folder, in the environment where OrthoSAM is installed:
 ```bash
-echo "your_webhook_url_here" > OrthoSAM/DWH.txt
+python -c "import OrthoSAM, pathlib; (pathlib.Path(OrthoSAM.__file__).parent / 'DWH.txt').write_text('your_webhook_url_here')"
 ```

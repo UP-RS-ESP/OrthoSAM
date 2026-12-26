@@ -185,7 +185,6 @@ def noise_image_generator(*, baseline_Dir=None, Dir=None, min_radi=1, max_radi=3
         print('No DEM found, skipping saving DEM')
 
 
-@cuda.jit("float32[:, :], float32[:, :], int64, int64, int64, float64, float64, float64")
 def cuda_kern_cast_shadow(s, z, ys, xs, thr, slope, azim, incl):
     i, j = cuda.grid(2)
     if i < ys and j < xs:
@@ -287,7 +286,14 @@ def cuda_kern_cast_shadow(s, z, ys, xs, thr, slope, azim, incl):
             s[i, j] = 1
 
 
+# Compile only if a CUDA GPU is present, so OrthoSAM can be imported without one
+if cuda.is_available():
+    cuda_kern_cast_shadow = cuda.jit("float32[:, :], float32[:, :], int64, int64, int64, float64, float64, float64")(cuda_kern_cast_shadow)
+
+
 def cast_shadow(z, azimuth, inclination):
+    if not cuda.is_available():
+        raise RuntimeError('Generating synthetic shadows requires an NVIDIA GPU with CUDA.')
     thr = 5 # minimum light blocking thickness
     assert inclination < 90
     incli = np.tan((90 - inclination) * np.pi / 180)

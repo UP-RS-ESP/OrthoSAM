@@ -20,6 +20,10 @@ def update_config_paths(workdir_path=None):
             "BaseDIR": str(base_dir)
         }
         config = default_config
+        if workdir_path:
+          config['DataDIR'] = str(workdir_path / 'data')
+          config['MainOutDIR'] = str(workdir_path / 'output')
+          config['BaseDIR'] = str(workdir_path)
         print(f"Config file does not exist. Creating a new one at {config_path}")
     else:
         with open(config_path, 'r') as f:
@@ -47,4 +51,5 @@ def update_config_paths(workdir_path=None):
 
     print("Config updated with base:", base_dir)
 
-update_config_paths()
+if __name__ == '__main__':
+    update_config_paths()
